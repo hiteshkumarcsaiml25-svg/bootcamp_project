@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOYX Sales & Revenue Dashboard</title>
+  
+  <!-- Google Fonts: Inter & Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Supabase JS Client CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="top-header">
+    <div class="header-left">
+      <!-- VOYX Brand Logo with Animated Glow -->
+      <div class="brand-logo" id="brand-logo-btn">
+        <div class="logo-icon-wrapper">
+          <svg class="logo-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 8L16 28L28 8H20L16 18L12 8H4Z" fill="url(#logo-grad)"/>
+            <circle cx="24" cy="6" r="3.5" fill="#FF5500"/>
+            <defs>
+              <linearGradient id="logo-grad" x1="4" y1="8" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF7700"/>
+                <stop offset="1" stop-color="#FF2200"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text-group">
+          <span class="brand-name">VOYX</span>
+          <span class="brand-tagline">PRO SALES</span>
+        </div>
+      </div>
+
+      <!-- Date Badge -->
+      <div class="date-badge">
+        <i class="fa-regular fa-calendar-days orange-text"></i>
+        <span id="current-date-display">30 Jun 2026</span>
+      </div>
+
+      <!-- Main View Tabs -->
+      <div class="header-tabs">
+        <button class="tab-btn active" id="btn-tab-dashboard">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </button>
+        <button class="tab-btn" id="btn-tab-wallet">
+          <i class="fa-solid fa-wallet"></i> Wallet Summary
+        </button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <!-- Quick Theme Palette Selector Pills -->
+      <div class="quick-theme-bar" title="Quick Theme Switcher">
+        <span class="theme-dot dot-light active" data-theme="light" title="Voyx Light (Original)"></span>
+        <span class="theme-dot dot-dark" data-theme="dark" title="Obsidian Dark"></span>
+        <span class="theme-dot dot-cyber" data-theme="cyber" title="Cyber Neon Glass"></span>
+        <span class="theme-dot dot-sunset" data-theme="sunset" title="Sunset Amber"></span>
+        <span class="theme-dot dot-emerald" data-theme="emerald" title="Emerald Executive"></span>
+        <span class="theme-dot dot-sapphire" data-theme="sapphire" title="Midnight Sapphire"></span>
+        <span class="theme-dot dot-synth" data-theme="synth" title="Synthwave Retro"></span>
+        <span class="theme-dot dot-frost" data-theme="frost" title="Nordic Frost"></span>
+      </div>
+
+      <!-- Download CSV -->
+      <button class="btn-action btn-dark" id="btn-download-csv">
+        <i class="fa-solid fa-file-csv"></i> Download CSV
+      </button>
+
+      <!-- Supabase Modal Opener -->
+      <button class="btn-action btn-supabase" id="btn-supabase-modal">
+        <span class="status-dot online"></span>
+        <i class="fa-solid fa-database"></i> Supabase API
+      </button>
+
+      <!-- Theme Dropdown Button -->
+      <div class="theme-dropdown-container">
+        <button class="btn-action btn-theme" id="btn-theme-toggle">
+          <i class="fa-solid fa-palette orange-text"></i>
+          <span id="theme-label">Voyx Light</span>
+        </button>
+        <div class="theme-menu" id="theme-menu">
+          <div class="theme-option active" data-theme="light">
+            <span class="theme-preview light"></span> Voyx Light (Original)
+          </div>
+          <div class="theme-option" data-theme="dark">
+            <span class="theme-preview dark"></span> Obsidian Dark
+          </div>
+          <div class="theme-option" data-theme="cyber">
+            <span class="theme-preview cyber"></span> Cyber Neon Glass
+          </div>
+          <div class="theme-option" data-theme="sunset">
+            <span class="theme-preview sunset"></span> Sunset Coral
+          </div>
+          <div class="theme-option" data-theme="emerald">
+            <span class="theme-preview emerald"></span> Emerald Executive
+          </div>
+          <div class="theme-option" data-theme="sapphire">
+            <span class="theme-preview sapphire"></span> Midnight Sapphire
+          </div>
+          <div class="theme-option" data-theme="synth">
+            <span class="theme-preview synth"></span> Synthwave 80s
+          </div>
+          <div class="theme-option" data-theme="frost">
+            <span class="theme-preview frost"></span> Nordic Frost
+          </div>
+        </div>
+      </div>
+
+      <!-- User Profile -->
+      <div class="user-profile">
+        <div class="avatar-circle">VA</div>
+        <div class="profile-info">
+          <span class="user-name">Voyx Admin</span>
+          <a href="#" class="logout-link" id="btn-logout">Logout <i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD CONTAINER (MAIN VIEW) -->
+  <main class="dashboard-wrapper" id="view-dashboard">
+
+    <!-- SUPABASE LIVE API BANNER -->
+    <div class="supabase-banner" id="supabase-banner">
+      <div class="banner-left">
+        <div class="banner-badge">
+          <span class="pulse-live"></span>
+          <i class="fa-solid fa-plug-circle-check orange-text"></i>
+          <span>Supabase API Active:</span>
+          <code class="key-inline">sb_publishable_c-9Dar23VeTsLXo9_rrUkg_lJwJW3Ax</code>
+        </div>
+      </div>
+      <div class="banner-right">
+        <div class="url-input-group">
+          <i class="fa-solid fa-link"></i>
+          <input type="text" id="banner-supabase-url" placeholder="Paste Supabase URL (e.g. https://xyz.supabase.co)" value="">
+          <button class="btn-banner-connect" id="btn-banner-connect">
+            <i class="fa-solid fa-bolt"></i> Fetch Live Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 1: STATS CARDS GRID -->
+    <section class="stats-grid">
+      <!-- Card 1: Today Performance (Hero Dark Gradient Card) -->
+      <div class="stat-card hero-dark-card glow-card">
+        <div class="card-top-row">
+          <span class="card-tag">TODAY PERFORMANCE</span>
+          <span class="live-pill"><i class="fa-solid fa-circle"></i> LIVE</span>
+        </div>
+        <div class="stat-main">
+          <span class="stat-number" id="val-today-orders">21</span>
+          <span class="stat-unit">Orders</span>
+        </div>
+        <div class="stat-sub">
+          <span class="currency-symbol">₹</span><span id="val-today-rev">16.76K</span> <span class="sub-label">Revenue</span>
+        </div>
+        <div class="sparkline-mini">
+          <span class="bar b1" style="height: 40%"></span>
+          <span class="bar b2" style="height: 70%"></span>
+          <span class="bar b3" style="height: 50%"></span>
+          <span class="bar b4" style="height: 90%"></span>
+          <span class="bar b5" style="height: 65%"></span>
+          <span class="bar b6" style="height: 100%"></span>
+        </div>
+      </div>
+
+      <!-- Card 2: June MTD -->
+      <div class="stat-card light-stat-card border-glow">
+        <div class="card-header-icon orange-icon">
+          <i class="fa-solid fa-chart-line-up"></i>
+          <i class="fa-solid fa-arrow-trend-up"></i>
+        </div>
+        <div class="card-tag muted">JUNE MTD</div>
+        <div class="stat-main-light" id="val-mtd-orders">1024</div>
+        <div class="stat-sub-light">
+          <span class="currency-symbol">₹</span><span id="val-mtd-rev">907.51K</span> <span class="sub-label">Revenue</span>
+        </div>
+        <div class="growth-badge positive">+14.2% vs last month</div>
+      </div>
+
+      <!-- Card 3: Prev Month (Same Day) -->
+      <div class="stat-card light-stat-card border-glow">
+        <div class="card-header-icon muted-icon">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div class="card-tag muted">PREV MONTH (SAME DAY)</div>
+        <div class="stat-main-light" id="val-pm-sameday-orders">921</div>
+        <div class="stat-sub-light">
+          <span class="currency-symbol">₹</span><span id="val-pm-sameday-rev">777.31K</span> <span class="sub-label">Revenue</span>
+        </div>
+        <div class="growth-badge neutral">Baseline Comparison</div>
+      </div>
+
+      <!-- Card 4: Prev Month Total -->
+      <div class="stat-card light-stat-card border-glow">
+        <div class="card-header-icon muted-icon">
+          <i class="fa-regular fa-calendar-days"></i>
+        </div>
+        <div class="card-tag muted">PREV MONTH</div>
+        <div class="stat-main-light" id="val-pm-orders">964</div>
+        <div class="stat-sub-light">
+          <span class="currency-symbol">₹</span><span id="val-pm-rev">818.90K</span> <span class="sub-label">Revenue</span>
+        </div>
+        <div class="growth-badge positive">+8.4% growth</div>
+      </div>
+    </section>
+
+    <!-- ROW 2: MAIN LEADERBOARD & TOP DESTINATIONS -->
+    <section class="middle-section">
+
+      <!-- LEFT: DAILY LEADERBOARD -->
+      <div class="panel-card leaderboard-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-trophy orange-text"></i>
+            <span>DAILY LEADERBOARD</span>
+            <span class="badge-count" id="rep-count-badge">7 Reps</span>
+          </div>
+          <div class="table-actions">
+            <div class="search-input-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="input-search-rep" placeholder="Filter sales rep...">
+            </div>
+            <button class="btn-mini-action" id="btn-refresh-data" title="Refresh Live Supabase Data">
+              <i class="fa-solid fa-rotate-right"></i> Sync
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="leaderboard-table" id="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="col-rank">#</th>
+                <th class="col-rep">SALES_REP</th>
+                <th class="col-day">#DAY</th>
+                <th class="col-mtd">#MTD</th>
+                <th class="col-rev">MTD REV</th>
+                <th class="col-arpu">ARPU</th>
+                <th class="col-target">TARGET</th>
+                <th class="col-pv">#PV_MONTH</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RIGHT: TOP DESTINATIONS -->
+      <div class="panel-card destinations-dark-panel">
+        <div class="panel-header dark">
+          <div class="panel-title text-white">
+            <i class="fa-solid fa-plane-departure orange-text"></i>
+            <span>TOP DESTINATIONS</span>
+          </div>
+          <span class="badge-tag-dark">Total: 809</span>
+        </div>
+        <div class="destinations-list" id="destinations-list">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ROW 3: CHARTS SECTION -->
+    <section class="charts-section">
+      
+      <!-- DAILY SUMMARY CHART -->
+      <div class="panel-card chart-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-chart-line orange-text"></i>
+            <span>DAILY SUMMARY</span>
+          </div>
+          <div class="chart-controls">
+            <button class="chart-filter-btn active" data-period="all">June All</button>
+            <button class="chart-filter-btn" data-period="15d">Last 15D</button>
+            <button class="chart-filter-btn" data-period="7d">Last 7D</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-daily-summary"></canvas>
+        </div>
+      </div>
+
+      <!-- MONTHLY SUMMARY CHART -->
+      <div class="panel-card chart-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <i class="fa-solid fa-chart-area orange-text"></i>
+            <span>MONTHLY SUMMARY</span>
+          </div>
+          <div class="chart-legend-badge">
+            <span class="legend-dot orange-fill"></span> Cumulative Growth Curve
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="chart-monthly-summary"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- WALLET SUMMARY VIEW (SECONDARY TAB) -->
+  <main class="dashboard-wrapper hidden" id="view-wallet">
+    <div class="wallet-hero-card">
+      <div class="wallet-balance-group">
+        <span class="wallet-tag"><i class="fa-solid fa-wallet"></i> TOTAL VOYX BALANCE</span>
+        <h2 class="wallet-amount">₹4,892,450.00</h2>
+        <span class="wallet-subtext">Available for Payout & Commission Transfer</span>
+      </div>
+      <div class="wallet-actions">
+        <button class="btn-wallet-action primary"><i class="fa-solid fa-arrow-up-from-bracket"></i> Request Payout</button>
+        <button class="btn-wallet-action secondary"><i class="fa-solid fa-plus"></i> Add Funds</button>
+      </div>
+    </div>
+
+    <div class="wallet-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-hand-holding-dollar orange-text"></i> Commission Splits</div>
+        </div>
+        <div class="commission-list">
+          <div class="commission-item"><span>Faizan (Top Sales)</span> <strong>₹26,856.00 (12%)</strong></div>
+          <div class="commission-item"><span>Talha</span> <strong>₹19,440.00 (12%)</strong></div>
+          <div class="commission-item"><span>Nidhi</span> <strong>₹16,260.00 (12%)</strong></div>
+          <div class="commission-item"><span>Bhageshri</span> <strong>₹12,972.00 (12%)</strong></div>
+        </div>
+      </div>
+      
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fa-solid fa-clock-rotate-left orange-text"></i> Recent Transactions</div>
+        </div>
+        <table class="leaderboard-table">
+          <thead>
+            <tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>30 Jun 2026</td><td>Faizan Commission Payout</td><td><span class="badge-success">Completed</span></td><td>₹26,856</td></tr>
+            <tr><td>29 Jun 2026</td><td>Voyx Platform Reserve Settlement</td><td><span class="badge-success">Completed</span></td><td>₹150,000</td></tr>
+            <tr><td>28 Jun 2026</td><td>Talha Bonus Incentive</td><td><span class="badge-success">Completed</span></td><td>₹5,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- SUPABASE CONFIG & CONNECTION MODAL -->
+  <div class="modal-overlay" id="supabase-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-database orange-text"></i> Supabase API & Connection Settings</h3>
+        <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-box info">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <strong>Active API Key:</strong> <code class="key-badge">sb_publishable_c-9Dar23VeTsLXo9_rrUkg_lJwJW3Ax</code><br>
+            <small>Publishable key loaded! Enter your Supabase Project URL to stream live data.</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-supabase-url">Supabase Project URL</label>
+          <input type="text" id="input-supabase-url" placeholder="https://your-project-id.supabase.co" value="">
+        </div>
+
+        <div class="form-group">
+          <label for="input-supabase-key">Supabase Key</label>
+          <input type="text" id="input-supabase-key" value="sb_publishable_c-9Dar23VeTsLXo9_rrUkg_lJwJW3Ax">
+        </div>
+
+        <div class="form-group">
+          <label>Database Table Mappings</label>
+          <div class="table-mapping-grid">
+            <div><span class="map-label">Leaderboard:</span><input type="text" id="map-table-leaderboard" value="sales_leaderboard"></div>
+            <div><span class="map-label">Destinations:</span><input type="text" id="map-table-destinations" value="top_destinations"></div>
+            <div><span class="map-label">Daily Summary:</span><input type="text" id="map-table-daily" value="daily_summary"></div>
+          </div>
+        </div>
+
+        <div class="connection-status-box" id="supabase-status-output">
+          <div class="status-pill status-fallback">
+            <i class="fa-solid fa-bolt"></i> <span>Ready / Initial Photo Dataset Active</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action btn-secondary" id="btn-modal-test">Test Connection</button>
+        <button class="btn-action btn-primary" id="btn-modal-save">Save & Sync Supabase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- MAIN SCRIPT -->
+  <script src="app.js"></script>
+</body>
+</html>
